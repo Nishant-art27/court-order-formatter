@@ -9,6 +9,8 @@
 // The application code (main.js) is only imported after a successful unlock.
 // To change the passkey, see README.md → "Access lock".
 
+import { initTheme } from './theme.js';
+
 const PASSKEY_SALT = 'court-order-formatter/v1:';
 const PASSKEY_HASH = '7b63f58a58ec3253582dbeb6301d638a1235e2f467fb72ccc60ec6614dab51df';
 
@@ -40,9 +42,18 @@ function writeStoredUnlock(value) {
 
 let appStarted = false;
 
-function unlockApp() {
+// `animate` is true only for an interactive unlock: the passkey card lifts
+// away and the app shows through. A remembered unlock appears instantly.
+function unlockApp(animate = false) {
+  const screen = $('lock-screen');
   document.body.classList.remove('is-locked');
-  $('lock-screen').hidden = true;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (animate && !reduce) {
+    screen.classList.add('is-leaving');
+    setTimeout(() => { screen.hidden = true; }, 340);
+  } else {
+    screen.hidden = true;
+  }
   if (!appStarted) {
     appStarted = true;
     import('./main.js');
@@ -122,7 +133,7 @@ async function handleSubmit(event) {
     if (hash === PASSKEY_HASH) {
       writeStoredUnlock(hash);
       showError('');
-      unlockApp();
+      unlockApp(true);
       return;
     }
 
@@ -154,6 +165,7 @@ function bindVisibilityToggle() {
 }
 
 function init() {
+  initTheme();
   $('lock-form').addEventListener('submit', handleSubmit);
   $('btn-lock').addEventListener('click', lockApp);
   bindVisibilityToggle();

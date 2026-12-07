@@ -49,10 +49,46 @@ npm test           # pipeline tests (Node, no dependencies to install)
    include case indices.
 3. **Generate** — download the compiled sheets as `.docx` or `.odt`
    (Times New Roman 14pt, A4, 4 cm left/right and 2.5 cm top/bottom margins,
-   page break between cases). The download buttons sit in the sticky bar at
-   the top of the workspace; the right-hand panel shows a live paper preview,
-   a parsed-cases table, and the details read from the file. The left sidebar
-   navigates the three sections and links to the **Split PDF** companion tool.
+   page break between cases). The three steps sit in the left column; the
+   right-hand "desk" shows every sheet true to scale (a whole A4 page fits the
+   screen). Before a list is loaded, the desk shows a sample sheet that
+   follows the current settings; a file dragged anywhere onto the window is
+   read as the cause list (a "Reading…" state appears only if that takes a
+   moment). After reading, a **result card** beside the sheets summarises what
+   was read (date, declared vs. read count, court, judge, CNR matches), shows
+   a stage breakdown whose legend jumps to that stage's sheets, lists any notes
+   to check, and has a sheet navigator that follows the scroll. The **Cases**
+   tab is a searchable register grouped by stage; clicking a case opens its
+   sheet. Hovering or focusing any control highlights the lines of the sheet
+   it changes. Downloads sit in the bar above the desk and confirm with
+   "Downloaded". The **Split PDF** companion tool is linked in the top bar.
+
+## Design
+
+Two themes, **light** and **dark**, switched with the sun/moon toggle in the
+top bar (and on the lock screen). **Light is the default** for everyone, even
+when the computer itself is in dark mode; dark is used only after someone
+switches to it, and that choice is remembered in their browser
+(`localStorage` key `of.theme`). A tiny script in `<head>` applies it before
+first paint, so there is no flash. Light is cool porcelain with fountain-pen
+blue for actions; dark is layered indigo-navy (not black) with periwinkle.
+Both use an amber "highlighter" for the linked highlights on the sheet. Every
+colour is a token in `css/styles.css` (`:root` / `:root[data-theme="dark"]`),
+so components never hard-code a colour. Stage colours are the validated
+categorical palette from the dataviz method, stepped per theme. The UI typeface is
+Atkinson Hyperlegible Next, self-hosted in `fonts/` (SIL OFL), chosen because
+it tells `I`/`l`/`1` and `0`/`O` apart in case numbers and CNRs. The sheets
+themselves are always Times New Roman, like the generated files. No UI
+libraries or build step: plain HTML, CSS and ES modules.
+
+## UI stress test
+
+`node tests/make-ui-fixtures.mjs` writes worst-case cause lists to
+`samples/fixtures/` (long names and stages, a short declared total, notes,
+one case, no stages, 400 cases, a partial CNR table). On localhost, open
+`http://localhost:8420/?data=worst` for a switch at the bottom of the page that
+loads each one through the normal upload path. It never loads on a deployed
+site.
 
 Each generated sheet looks like:
 
@@ -79,8 +115,8 @@ The site is gated behind a passkey (default: `courtsplit`). The gate is
 implemented entirely in the browser — [js/lock.js](js/lock.js) shows the lock
 screen, compares a salted SHA-256 hash of what was typed against the stored
 hash, and only then imports `js/main.js`. A correct passkey is remembered in
-`localStorage` for that browser, so it is asked once per device; the **🔒 Lock**
-button in the header forgets it and re-locks the page. After 5 wrong attempts
+`localStorage` for that browser, so it is asked once per device; the **Lock**
+button in the top bar forgets it and re-locks the page. After 5 wrong attempts
 the form pauses for 30 seconds.
 
 There is no backend, so treat this as a deterrent rather than real security:
@@ -109,6 +145,7 @@ and on `localhost` (both Vercel and `npm start` qualify).
 
 ```
 js/lock.js                     ← passkey gate; imports main.js after unlock
+js/theme.js                    ← light/dark toggle (loaded by lock.js)
 UI (index.html + js/main.js)   ← upload, options, profiles, preview, downloads
         │
 js/docread.js     .docx/.odt (zip+XML) → plain-text paragraphs
@@ -119,6 +156,7 @@ js/odtgen.js      sheet models → .odt bytes (hand-built ODF)
 js/format.js      title-casing, date formats, XML escaping
 js/config.js      defaults & constants
 js/vendor/fflate.js   zip read/write (vendored, MIT)
+js/devdata.js     dev-only fixture switch (localhost + ?data=…)
 ```
 
 The pipeline modules have no DOM dependencies and run identically in Node —

@@ -23,8 +23,10 @@ import {
 } from './config.js';
 import { formatDateDots } from './format.js';
 
-function para(text, { bold = false, align = 'left', spacing = '1.0', trailing = 0, breakBefore = false } = {}) {
-  return { text, bold, align, spacing, trailing, breakBefore };
+// `role` names the part of the sheet a paragraph belongs to. The generators
+// ignore it; the preview uses it to highlight what each control changes.
+function para(text, { bold = false, align = 'left', spacing = '1.0', trailing = 0, breakBefore = false, role = '' } = {}) {
+  return { text, bold, align, spacing, trailing, breakBefore, role };
 }
 
 export function buildStampLines(options) {
@@ -52,15 +54,15 @@ export function buildSheet(caseEntry, options, isFirst) {
 
   const caseIdText = `${options.includeIndices ? `${caseEntry.serial}. ` : ''}${caseEntry.caseId}`.trim();
   paragraphs.push(para(caseIdText, {
-    bold: options.boldCaseDetails, align: caseAlign, breakBefore: !isFirst,
+    bold: options.boldCaseDetails, align: caseAlign, breakBefore: !isFirst, role: 'case-id',
   }));
-  paragraphs.push(para(caseEntry.title, { bold: options.boldCaseDetails, align: caseAlign }));
+  paragraphs.push(para(caseEntry.title, { bold: options.boldCaseDetails, align: caseAlign, role: 'case-title' }));
   if (caseEntry.cnr) {
-    paragraphs.push(para(`CNR No: ${caseEntry.cnr}`, { bold: true, align: caseAlign }));
+    paragraphs.push(para(`CNR No: ${caseEntry.cnr}`, { bold: true, align: caseAlign, role: 'cnr' }));
   }
   paragraphs.push(para(''));
 
-  paragraphs.push(para(formatDateDots(options.causeListDate), { bold: options.boldDate }));
+  paragraphs.push(para(formatDateDots(options.causeListDate), { bold: options.boldDate, role: 'date' }));
   paragraphs.push(para(''));
 
   // "Present  :" (two spaces before the colon) then a tab, so the appearance
@@ -68,25 +70,26 @@ export function buildSheet(caseEntry, options, isFirst) {
   // matching the physical order sheets.
   // The appearance + body paragraphs use justified alignment so that any text
   // the user types later in the generated document is automatically justified.
-  paragraphs.push(para('Present  :\t', { spacing: options.appearanceSpacing, align: 'both' }));
+  paragraphs.push(para('Present  :\t', { spacing: options.appearanceSpacing, align: 'both', role: 'appearance' }));
   // LibreOffice renders a line's extra spacing BELOW it, so the gap between
   // the appearance block and the first order line is set by the LAST
   // appearance blank — it takes the body spacing so that transition gap
   // matches the order-text gaps.
   for (let i = 0; i < APPEARANCE_BLANK_LINES; i++) {
     const isLast = i === APPEARANCE_BLANK_LINES - 1;
-    paragraphs.push(para('', { spacing: isLast ? options.bodySpacing : options.appearanceSpacing, align: 'both' }));
+    paragraphs.push(para('', { spacing: isLast ? options.bodySpacing : options.appearanceSpacing, align: 'both', role: 'appearance' }));
   }
 
   for (let i = 0; i < ORDER_SPACE_LINES; i++) {
-    paragraphs.push(para('', { spacing: options.bodySpacing, align: 'both' }));
+    paragraphs.push(para('', { spacing: options.bodySpacing, align: 'both', role: 'body' }));
   }
 
   const stampLines = buildStampLines(options);
   const offsets = options.stampAlignment === 'offset' ? STAMP_OFFSET_TRAILING : [0, 0, 0, 0];
+  const stampRoles = ['stamp-name', 'stamp-designation', 'stamp-court', 'stamp-date'];
   stampLines.forEach((line, i) => {
     paragraphs.push(para(line, {
-      bold: options.boldStamp, align: 'right', trailing: offsets[i] || 0,
+      bold: options.boldStamp, align: 'right', trailing: offsets[i] || 0, role: stampRoles[i],
     }));
   });
 

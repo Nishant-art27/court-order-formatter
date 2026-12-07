@@ -2,378 +2,391 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eef1f6">
 <title>Order Formatter — ADJ/DJ Court</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23171f1a'/><path d='M16 7v18M9 11h14M11 11l-3 7a3 3 0 0 0 6 0zM21 11l-3 7a3 3 0 0 0 6 0zM12 25h8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<script>
+  // Light by default; dark only if this browser chose it. Applied before first paint — no flash.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('of.theme'); } catch (e) {}
+    document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light';
+  })();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='5.5' y='2.75' width='17' height='22.5' rx='3' fill='%23fff' stroke='%23121a2c' stroke-width='1.6'/%3E%3Cpath d='M9 7.5h7M9 10.5h4.5' stroke='%23121a2c' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='11.25' y='15' width='8.5' height='6.5' rx='1.6' fill='%232e4fd6'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 </head>
 <body class="is-locked">
 
-<!-- Icon sprite (hand-drawn 24px line icons; referenced with <use href="#i-…">) -->
+<!-- Icon sprite: 24px line icons, referenced with <use href="#i-…"> -->
 <svg hidden aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M5 7h14"/><path d="m7 7-3 7a3 3 0 0 0 6 0z"/><path d="m17 7-3 7a3 3 0 0 0 6 0z"/><path d="M8 21h8"/></symbol>
-  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
-  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h6"/></symbol>
-  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
-  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 28 28">
+    <rect x="5.5" y="2.75" width="17" height="22.5" rx="3" style="fill: var(--mark-page); stroke: currentColor" stroke-width="1.6"/>
+    <path d="M9 7.5h7M9 10.5h4.5" fill="none" style="stroke: currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <rect x="11.25" y="15" width="8.5" height="6.5" rx="1.6" style="fill: var(--mark-stamp)"/>
+    <path d="M13.4 17.35h4.2M13.4 19.2h2.6" fill="none" style="stroke: var(--mark-stamp-ink)" stroke-width="1.1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></symbol>
   <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9"/><path d="M14.5 14.5 20 20"/><path d="M8.1 8.1 12 12"/></symbol>
-  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 10 14"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5"/><path d="M19 5l-8 8"/><path d="M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
-  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
-  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
-  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/><path d="M9 10v10"/></symbol>
-  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.9 6.2.8-4.5 4.4 1.1 6.3L12 17.5 6.4 20.4l1.1-6.3L3 9.7l6.2-.8z"/></symbol>
-  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="m3 3 18 18"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 7.9 7.5 9.5 4.3-1.6 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="m7 7 10 10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 7.5"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.4 12.3 2.4 2.4 4.8-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.2"/><path d="M12 16.4v.1"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17"/><path d="M9 9.5v10"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.5v13"/><path d="M5.5 12h13"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="m4 4 16 16"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6.5 9.5 5.5 5.5 5.5-5.5"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6.5 14.5 5.5-5.5 5.5 5.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v1.9M12 19.3v1.9M5.5 5.5l1.35 1.35M17.15 17.15l1.35 1.35M2.8 12h1.9M19.3 12h1.9M5.5 18.5l1.35-1.35M17.15 6.85l1.35-1.35"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.6A7.8 7.8 0 0 1 9.4 4.5a7.8 7.8 0 1 0 10.1 10.1z"/></symbol>
 </svg>
 
 <!-- ============================ ACCESS LOCK ============================ -->
-<div id="lock-screen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+<div id="lock-screen" class="lock" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <button type="button" class="theme-toggle lock-theme" role="switch" aria-checked="false" aria-label="Dark mode">
+    <span class="tt-track" aria-hidden="true"><span class="tt-thumb"></span><svg class="ic tt-sun"><use href="#i-sun"/></svg><svg class="ic tt-moon"><use href="#i-moon"/></svg></span>
+  </button>
   <form id="lock-form" class="lock-card" autocomplete="off" novalidate>
-    <div class="lock-mark"><svg class="ic"><use href="#i-lock"/></svg></div>
+    <svg class="lock-mark" aria-hidden="true"><use href="#i-mark"/></svg>
     <h1 id="lock-title">Order Formatter</h1>
-    <p class="lock-sub">Enter the access passkey to continue.</p>
-    <label class="lock-label" for="lock-input">Passkey</label>
+    <p class="lock-sub">ADJ / DJ Court. Enter the passkey to continue.</p>
+    <label class="label" for="lock-input">Passkey</label>
     <div class="lock-input-row">
-      <input type="password" id="lock-input" placeholder="Enter passkey" autocomplete="current-password" spellcheck="false" autofocus>
+      <input type="password" id="lock-input" class="input" autocomplete="current-password" spellcheck="false" autofocus>
       <button type="button" id="lock-toggle" class="icon-btn" aria-label="Show passkey">
         <svg class="ic ic-eye"><use href="#i-eye"/></svg>
         <svg class="ic ic-eye-off"><use href="#i-eye-off"/></svg>
       </button>
     </div>
     <p id="lock-error" class="lock-error" role="alert" hidden></p>
-    <button type="submit" id="lock-submit" class="btn btn-primary btn-block">Unlock</button>
-    <p class="lock-foot">Don&rsquo;t have the passkey? <a href="mailto:mnishant2173@gmail.com">Contact admin</a></p>
+    <button type="submit" id="lock-submit" class="btn btn-primary btn-lg btn-block">Unlock</button>
+    <p class="lock-foot">Need the passkey? <a href="mailto:mnishant2173@gmail.com">Contact the admin</a></p>
   </form>
 </div>
 
 <!-- ============================ APP ============================ -->
 <div class="app">
 
-  <!-- Sidebar: brand, section navigation, tools, footer -->
-  <aside class="sidebar">
+  <header class="appbar">
     <div class="brand">
-      <span class="brand-mark"><svg class="ic"><use href="#i-scale"/></svg></span>
-      <div>
-        <strong>Order Formatter</strong>
-        <span>ADJ / DJ Court</span>
-      </div>
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-mark"/></svg>
+      <span class="brand-name">Order Formatter</span>
+      <span class="brand-court">ADJ / DJ Court</span>
     </div>
-
-    <nav class="nav" aria-label="Workflow">
-      <p class="nav-heading">Workflow</p>
-      <a class="nav-item is-active" href="#sec-source" data-section="sec-source">
-        <span class="nav-icon"><svg class="ic"><use href="#i-file-text"/></svg></span>
-        <span class="nav-text">
-          <span class="nav-title">Cause list</span>
-          <span class="nav-caption" id="nav-source-caption">No file yet</span>
-        </span>
+    <nav class="appbar-nav" aria-label="Tools">
+      <a class="bar-btn" id="pdf-splitter-link" href="#" target="_blank" rel="noopener" aria-label="Split PDF (opens in a new tab)">
+        <svg class="ic"><use href="#i-scissors"/></svg><span>Split PDF</span><svg class="ic ic-trail"><use href="#i-external"/></svg>
       </a>
-      <a class="nav-item" href="#sec-judge" data-section="sec-judge">
-        <span class="nav-icon"><svg class="ic"><use href="#i-user"/></svg></span>
-        <span class="nav-text">
-          <span class="nav-title">Judge &amp; stamp</span>
-          <span class="nav-caption" id="nav-judge-caption">Name, court, date</span>
-        </span>
+      <a class="bar-btn" href="mailto:mnishant2173@gmail.com" title="mnishant2173@gmail.com" aria-label="Contact the admin">
+        <svg class="ic"><use href="#i-mail"/></svg><span>Contact admin</span>
       </a>
-      <a class="nav-item" href="#sec-format" data-section="sec-format">
-        <span class="nav-icon"><svg class="ic"><use href="#i-sliders"/></svg></span>
-        <span class="nav-text">
-          <span class="nav-title">Formatting</span>
-          <span class="nav-caption">Emphasis &amp; spacing</span>
-        </span>
-      </a>
-    </nav>
-
-    <nav class="nav" aria-label="Tools">
-      <p class="nav-heading">Tools</p>
-      <a class="nav-item" id="pdf-splitter-link" href="#" target="_blank" rel="noopener">
-        <span class="nav-icon"><svg class="ic"><use href="#i-scissors"/></svg></span>
-        <span class="nav-text">
-          <span class="nav-title">Split PDF</span>
-          <span class="nav-caption">Companion tool</span>
-        </span>
-        <svg class="ic ic-trail"><use href="#i-external"/></svg>
-      </a>
-    </nav>
-
-    <div class="sidebar-foot">
-      <p class="privacy"><svg class="ic"><use href="#i-shield"/></svg><span>Files are processed in this browser and never uploaded.</span></p>
-      <a class="nav-item" href="mailto:mnishant2173@gmail.com" title="Email the admin">
-        <span class="nav-icon"><svg class="ic"><use href="#i-mail"/></svg></span>
-        <span class="nav-text">
-          <span class="nav-title">Contact admin</span>
-          <span class="nav-caption">mnishant2173@gmail.com</span>
-        </span>
-      </a>
-      <button id="btn-lock" class="nav-item" type="button" title="Lock this tool and ask for the passkey again">
-        <span class="nav-icon"><svg class="ic"><use href="#i-lock"/></svg></span>
-        <span class="nav-text">
-          <span class="nav-title">Lock</span>
-          <span class="nav-caption">Ask for the passkey again</span>
-        </span>
+      <button class="bar-btn" id="btn-lock" type="button" title="Lock this tool and ask for the passkey again" aria-label="Lock">
+        <svg class="ic"><use href="#i-lock"/></svg><span>Lock</span>
       </button>
-    </div>
-  </aside>
+      <span class="bar-divider" aria-hidden="true"></span>
+      <button type="button" class="theme-toggle" role="switch" aria-checked="false" aria-label="Dark mode">
+        <span class="tt-track" aria-hidden="true"><span class="tt-thumb"></span><svg class="ic tt-sun"><use href="#i-sun"/></svg><svg class="ic tt-moon"><use href="#i-moon"/></svg></span>
+      </button>
+    </nav>
+  </header>
 
-  <!-- Workspace: sticky export bar + the three sections -->
-  <main class="workspace" id="workspace">
-    <header class="topbar">
-      <div class="topbar-text">
-        <h1>Order sheets</h1>
-        <p class="topbar-status"><span class="status-dot" id="status-dot" data-state="empty"></span><span id="generate-status">Upload a cause list to get started.</span></p>
-      </div>
-      <div class="topbar-actions">
-        <button id="btn-dl-odt" class="btn btn-secondary" type="button" disabled><svg class="ic"><use href="#i-download"/></svg>.odt</button>
-        <button id="btn-dl-docx" class="btn btn-primary" type="button" disabled><svg class="ic"><use href="#i-download"/></svg>Download .docx</button>
-      </div>
-    </header>
+  <!-- Left: the three steps -->
+  <main class="controls" id="workspace">
 
-    <!-- 1. Source -->
-    <section class="panel" id="sec-source">
-      <div class="panel-head">
-        <div>
-          <h2>Cause list</h2>
-          <p>The daily list that becomes one order sheet per case.</p>
+    <section class="step" id="sec-source" data-state="todo" aria-labelledby="sec-source-title">
+      <header class="step-head">
+        <span class="step-badge" aria-hidden="true"><span class="step-no">1</span><svg class="ic"><use href="#i-check"/></svg></span>
+        <div class="step-title">
+          <h2 id="sec-source-title">Cause list</h2>
+          <p>Today&rsquo;s list. Each case becomes one order sheet.</p>
         </div>
-      </div>
+      </header>
 
-      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload cause list file">
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose the cause list file">
         <span class="dz-icon"><svg class="ic"><use href="#i-upload"/></svg></span>
-        <p class="dz-title">Drop the cause list here, or <span class="link">browse</span></p>
-        <p class="dz-sub">.docx or .odt &middot; up to 10 MB</p>
+        <span class="dz-text">
+          <strong>Drop the cause list here</strong>
+          <span>or <span class="link">choose a file</span>, .docx or .odt</span>
+        </span>
         <input id="file-input" type="file" accept=".docx,.odt" hidden>
       </div>
 
-      <div id="upload-error" class="notice notice-error" hidden></div>
+      <div id="upload-error" class="notice notice-error" role="alert" hidden></div>
 
-      <div id="file-summary" class="file-row" hidden>
-        <div class="file-row-main">
+      <div id="file-summary" class="file-card" hidden>
+        <div class="file-row">
           <span class="file-icon"><svg class="ic"><use href="#i-file-text"/></svg></span>
           <div class="file-text">
             <strong id="fs-name"></strong>
             <span id="fs-meta"></span>
           </div>
-          <div class="file-actions">
-            <button id="btn-replace-file" class="btn btn-ghost btn-sm" type="button">Replace</button>
-            <button id="btn-remove-file" class="icon-btn" type="button" aria-label="Remove file" title="Remove file"><svg class="ic"><use href="#i-x"/></svg></button>
-          </div>
+          <button id="btn-replace-file" class="btn btn-ghost btn-sm" type="button">Replace</button>
+          <button id="btn-remove-file" class="icon-btn" type="button" aria-label="Remove file" title="Remove file"><svg class="ic"><use href="#i-x"/></svg></button>
         </div>
-        <div id="parse-warnings" class="notice notice-warn" hidden></div>
       </div>
 
-      <div class="subpanel">
-        <div class="subpanel-head">
-          <h3>CNR lookup <span class="tag">Optional</span></h3>
-          <p>Prints the CNR No. under the title of every matching case.</p>
+      <div class="sub" data-highlight="cnr">
+        <div class="sub-head">
+          <h3>CNR numbers <span class="optional">optional</span></h3>
+          <p>Add the case-status table to print each case&rsquo;s CNR No. under its title.</p>
         </div>
-        <div id="cnr-dropzone" class="dropzone dropzone-inline" tabindex="0" role="button" aria-label="Upload CNR lookup file">
+        <div id="cnr-dropzone" class="dropzone dropzone-slim" tabindex="0" role="button" aria-label="Choose the CNR table file">
           <svg class="ic"><use href="#i-table"/></svg>
-          <span>Add <span class="link">cnr.docx / cnr.odt</span>, or drop it here</span>
+          <span>Drop or <span class="link">choose cnr.docx</span> or .odt</span>
           <input id="cnr-file-input" type="file" accept=".docx,.odt" hidden>
         </div>
-        <div id="cnr-error" class="notice notice-error" hidden></div>
-        <div id="cnr-summary" class="file-row" hidden>
-          <div class="file-row-main">
+        <div id="cnr-error" class="notice notice-error" role="alert" hidden></div>
+        <div id="cnr-summary" class="file-card" hidden>
+          <div class="file-row">
             <span class="file-icon"><svg class="ic"><use href="#i-table"/></svg></span>
             <div class="file-text">
               <strong id="cnr-name"></strong>
               <span id="cnr-meta"></span>
             </div>
-            <div class="file-actions">
-              <button id="btn-remove-cnr" class="icon-btn" type="button" aria-label="Remove CNR lookup" title="Remove CNR lookup"><svg class="ic"><use href="#i-x"/></svg></button>
-            </div>
+            <button id="btn-remove-cnr" class="icon-btn" type="button" aria-label="Remove CNR table" title="Remove CNR table"><svg class="ic"><use href="#i-x"/></svg></button>
           </div>
-          <p id="cnr-match-info" class="file-note"></p>
+          <div class="file-foot">
+            <p id="cnr-match-info"></p>
+            <span class="meter" id="fs-cnr-row" aria-hidden="true"><span id="fs-cnr-bar"></span></span>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. Judge & stamp -->
-    <section class="panel" id="sec-judge">
-      <div class="panel-head">
-        <div>
-          <h2>Judge &amp; stamp</h2>
-          <p>Printed at the foot of every sheet as the classic stamp.</p>
+    <section class="step" id="sec-judge" data-state="todo" aria-labelledby="sec-judge-title">
+      <header class="step-head">
+        <span class="step-badge" aria-hidden="true"><span class="step-no">2</span><svg class="ic"><use href="#i-check"/></svg></span>
+        <div class="step-title">
+          <h2 id="sec-judge-title">Judge &amp; stamp</h2>
+          <p>Printed at the foot of every sheet.</p>
         </div>
-        <span class="tag tag-accent">Classic stamp</span>
-      </div>
-
-      <div class="fields-3">
-        <label class="field">
-          <span>Judge name</span>
-          <input type="text" id="opt-judge-name" placeholder="Sh. / Ms. …">
-        </label>
-        <label class="field">
-          <span>Designation</span>
-          <input type="text" id="opt-judge-designation" placeholder="e.g. ASJ-04">
-        </label>
-        <label class="field">
-          <span>Court</span>
-          <input type="text" id="opt-court-name" placeholder="e.g. RADC">
-        </label>
-      </div>
-
-      <div class="fields-2">
-        <div class="field">
-          <span>Stamp location</span>
-          <div id="location-row" class="pills"></div>
-        </div>
-        <label class="field">
-          <span>Cause list date</span>
-          <div class="date-row">
-            <input type="date" id="opt-date">
-            <span class="date-hint">prints as <strong id="odt-format-hint">—</strong></span>
-          </div>
-        </label>
-      </div>
+      </header>
 
       <div class="profiles">
-        <div class="profiles-head">
-          <span>Saved profiles</span>
-          <button id="btn-save-profile" class="btn btn-ghost btn-sm" type="button"><svg class="ic"><use href="#i-bookmark"/></svg>Save current</button>
+        <p class="label" id="profiles-label">Saved judges</p>
+        <div id="profile-list" class="chips" role="group" aria-labelledby="profiles-label"></div>
+      </div>
+
+      <div class="fields">
+        <label class="field" data-highlight="stamp-name">
+          <span class="label">Judge name</span>
+          <input type="text" id="opt-judge-name" class="input" placeholder="Sh. / Ms. …" autocomplete="off">
+        </label>
+        <label class="field" data-highlight="stamp-designation">
+          <span class="label">Designation</span>
+          <input type="text" id="opt-judge-designation" class="input" placeholder="e.g. ASJ-04" autocomplete="off">
+        </label>
+        <div class="field-row">
+          <label class="field" data-highlight="stamp-court">
+            <span class="label">Court</span>
+            <input type="text" id="opt-court-name" class="input" placeholder="e.g. RADC" autocomplete="off">
+          </label>
+          <label class="field" data-highlight="date stamp-date">
+            <span class="label">Date on sheets</span>
+            <input type="date" id="opt-date" class="input">
+          </label>
         </div>
-        <div id="profile-list" class="chips"></div>
+        <p class="hint" id="date-hint" data-highlight="date stamp-date"></p>
+        <div class="field" data-highlight="stamp-court">
+          <span class="label" id="loc-label">Stamp location</span>
+          <div id="location-row" class="segmented seg-fill" role="group" aria-labelledby="loc-label"></div>
+        </div>
       </div>
     </section>
 
-    <!-- 3. Formatting -->
-    <section class="panel" id="sec-format">
-      <div class="panel-head">
-        <div>
-          <h2>Formatting</h2>
-          <p>Emphasis and layout of each sheet. The defaults follow the court&rsquo;s house style.</p>
+    <section class="step" id="sec-format" aria-labelledby="sec-format-title">
+      <header class="step-head">
+        <span class="step-badge" aria-hidden="true"><span class="step-no">3</span><svg class="ic"><use href="#i-check"/></svg></span>
+        <div class="step-title">
+          <h2 id="sec-format-title">Formatting</h2>
+          <p>The defaults follow the court&rsquo;s house style.</p>
         </div>
-      </div>
+      </header>
 
       <div class="settings">
-        <label class="setting">
-          <span class="setting-text"><strong>Right-align case details</strong><span>Case number and party titles sit on the right</span></span>
+        <label class="setting" data-highlight="case-id case-title cnr">
+          <span class="setting-text"><strong>Right-align case details</strong><span>Case number and parties sit on the right</span></span>
           <span class="switch"><input type="checkbox" id="opt-right-align"><span class="slider"></span></span>
         </label>
-        <label class="setting">
-          <span class="setting-text"><strong>Bold case details</strong><span>Everything above the date</span></span>
+        <label class="setting" data-highlight="case-id case-title">
+          <span class="setting-text"><strong>Bold case details</strong><span>Case number and parties</span></span>
           <span class="switch"><input type="checkbox" id="opt-bold-case"><span class="slider"></span></span>
         </label>
-        <label class="setting">
-          <span class="setting-text"><strong>Bold date</strong><span>Keep the cause list date bold</span></span>
+        <label class="setting" data-highlight="date">
+          <span class="setting-text"><strong>Bold date</strong><span>The date under the case details</span></span>
           <span class="switch"><input type="checkbox" id="opt-bold-date" checked><span class="slider"></span></span>
         </label>
-        <label class="setting">
-          <span class="setting-text"><strong>Bold stamp</strong><span>Keep the whole sign-off stamp bold</span></span>
+        <label class="setting" data-highlight="stamp-name stamp-designation stamp-court stamp-date">
+          <span class="setting-text"><strong>Bold stamp</strong><span>All four lines of the judge&rsquo;s stamp</span></span>
           <span class="switch"><input type="checkbox" id="opt-bold-stamp" checked><span class="slider"></span></span>
         </label>
-        <label class="setting">
-          <span class="setting-text"><strong>Keep serial numbers</strong><span>Prints the list index (e.g. &ldquo;1.&rdquo;) before the case number</span></span>
+        <label class="setting" data-highlight="case-id">
+          <span class="setting-text"><strong>Keep serial numbers</strong><span>Prints the list number, like &ldquo;1.&rdquo;, before the case number</span></span>
           <span class="switch"><input type="checkbox" id="opt-indices"><span class="slider"></span></span>
         </label>
       </div>
 
       <details class="advanced">
         <summary>
-          <span>Advanced spacing &amp; alignment</span>
+          <span>Spacing and stamp alignment</span>
           <svg class="ic"><use href="#i-chevron"/></svg>
         </summary>
         <div class="advanced-body">
-          <div class="adv-row">
-            <div class="adv-text"><strong>Appearance spacing</strong><span>Line spacing of the counsel presence block</span></div>
-            <div class="segmented" id="seg-appearance" data-opt="appearanceSpacing">
+          <div class="adv-row" data-highlight="appearance">
+            <div class="adv-text"><strong>Appearance spacing</strong><span>Lines after &ldquo;Present :&rdquo;</span></div>
+            <div class="segmented" id="seg-appearance" data-opt="appearanceSpacing" role="group" aria-label="Appearance spacing">
               <button type="button" data-value="1.0">1.0</button>
               <button type="button" data-value="1.5">1.5</button>
               <button type="button" data-value="2.0">2.0</button>
             </div>
           </div>
-          <div class="adv-row">
-            <div class="adv-text"><strong>Body spacing</strong><span>Line spacing of the typed order text</span></div>
-            <div class="segmented" id="seg-body" data-opt="bodySpacing">
+          <div class="adv-row" data-highlight="body">
+            <div class="adv-text"><strong>Body spacing</strong><span>Lines left for the order text</span></div>
+            <div class="segmented" id="seg-body" data-opt="bodySpacing" role="group" aria-label="Body spacing">
               <button type="button" data-value="1.0">1.0</button>
               <button type="button" data-value="1.5">1.5</button>
               <button type="button" data-value="2.0">2.0</button>
             </div>
           </div>
-          <div class="adv-row">
-            <div class="adv-text"><strong>Stamp alignment</strong><span>Offset adds 12 / 4 / 2 / 2 trailing spaces to the four stamp lines</span></div>
-            <div class="segmented" id="seg-stamp-align" data-opt="stampAlignment">
-              <button type="button" data-value="perfect">Perfect right</button>
-              <button type="button" data-value="offset">Offset right</button>
+          <div class="adv-row" data-highlight="stamp-name stamp-designation stamp-court stamp-date">
+            <div class="adv-text"><strong>Stamp alignment</strong><span>Offset adds 12, 4, 2 and 2 trailing spaces to the four stamp lines</span></div>
+            <div class="segmented" id="seg-stamp-align" data-opt="stampAlignment" role="group" aria-label="Stamp alignment">
+              <button type="button" data-value="perfect">Flush right</button>
+              <button type="button" data-value="offset">Offset</button>
             </div>
           </div>
-          <div class="adv-row adv-steno">
-            <div class="adv-text"><strong>Steno initials</strong><span>Appended to the stamp date, e.g. 13.08.2026/NG</span></div>
-            <label class="switch"><input type="checkbox" id="opt-steno"><span class="slider"></span></label>
+          <div class="adv-row adv-steno" data-highlight="stamp-date">
+            <label class="adv-text" for="opt-steno"><strong>Steno initials</strong><span>Added to the stamp date, like 13.08.2026/NG</span></label>
+            <span class="switch"><input type="checkbox" id="opt-steno"><span class="slider"></span></span>
             <label class="field field-inline" id="steno-initials-field" hidden>
-              <span>Initials</span>
-              <input type="text" id="opt-steno-text" placeholder="e.g. NG" maxlength="8">
+              <span class="label">Initials</span>
+              <input type="text" id="opt-steno-text" class="input" placeholder="e.g. NG" maxlength="8" autocomplete="off">
             </label>
           </div>
         </div>
       </details>
     </section>
+
+    <p class="controls-foot"><svg class="ic"><use href="#i-shield"/></svg>Files are read on this computer. Nothing is uploaded.</p>
   </main>
 
-  <!-- Inspector: live preview + parsed details -->
-  <aside class="inspector">
-    <div class="inspector-head">
-      <h2>Preview</h2>
-      <div class="tabs" role="tablist" aria-label="Preview mode">
-        <button id="tab-paper" class="tab is-active" type="button" role="tab">Paper</button>
-        <button id="tab-cases" class="tab" type="button" role="tab">Cases <span id="tab-cases-count" class="tab-count" hidden></span></button>
+  <!-- Right: the desk — start screen, reading state, result and sheets -->
+  <section class="desk" id="desk" aria-label="Preview">
+    <div class="desk-bar" id="desk-bar">
+      <div class="segmented seg-desk" id="preview-tabs" role="tablist" aria-label="Preview">
+        <button id="tab-paper" type="button" role="tab" aria-selected="true" aria-controls="paper-view">Sheets</button>
+        <button id="tab-cases" type="button" role="tab" aria-selected="false" aria-controls="preview-cases">Cases<span id="tab-cases-count" class="tab-count" hidden></span></button>
+      </div>
+      <p class="desk-status"><span class="status-dot" id="status-dot" data-state="empty"></span><span id="generate-status">No cause list yet</span></p>
+      <div class="desk-actions">
+        <button id="btn-dl-odt" class="btn btn-paper btn-morph" type="button" disabled>
+          <span class="btn-face">.odt</span>
+          <span class="btn-face btn-face-done" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></span>
+        </button>
+        <button id="btn-dl-docx" class="btn btn-primary btn-morph" type="button" disabled>
+          <span class="btn-face"><svg class="ic"><use href="#i-download"/></svg>Download .docx</span>
+          <span class="btn-face btn-face-done" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg>Downloaded</span>
+        </button>
       </div>
     </div>
 
-    <div class="inspector-body">
-      <div id="preview-empty" class="preview-empty">
-        <div class="preview-empty-art"><svg class="ic"><use href="#i-file-text"/></svg></div>
-        <p class="preview-empty-title">Nothing to preview yet</p>
-        <p>Upload a cause list and the first sheets appear here.</p>
+    <div class="desk-scroll" id="desk-scroll">
+      <div class="paper-view is-sample" id="paper-view" role="tabpanel" aria-labelledby="tab-paper">
+
+        <div id="preview-empty" class="desk-intro">
+          <h2>Drop today&rsquo;s cause list anywhere</h2>
+          <p>Each case becomes one A4 order sheet like this sample. It follows the judge, date and formatting you set on the left.</p>
+          <button id="btn-choose-file" class="btn btn-primary btn-lg" type="button"><svg class="ic"><use href="#i-upload"/></svg>Choose cause list</button>
+          <p class="desk-intro-note"><svg class="ic"><use href="#i-shield"/></svg>Read on this computer, never uploaded.</p>
+        </div>
+
+        <div id="processing" class="processing" role="status" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <h2>Reading the cause list</h2>
+          <p id="processing-file"></p>
+        </div>
+
+        <aside id="result" class="result" aria-label="Result" hidden>
+          <div class="result-head">
+            <span class="result-icon" id="result-icon"><svg class="ic"><use href="#i-check-circle"/></svg></span>
+            <div>
+              <h2 id="result-title"></h2>
+              <p id="result-sub"></p>
+            </div>
+          </div>
+
+          <details class="notes" id="parse-warnings" hidden>
+            <summary><svg class="ic"><use href="#i-alert"/></svg><span id="notes-title"></span><svg class="ic notes-chev"><use href="#i-chevron"/></svg></summary>
+            <ul id="notes-list"></ul>
+          </details>
+
+          <dl class="result-facts">
+            <div class="rf"><dt>Date</dt><dd id="fs-date"></dd></div>
+            <div class="rf"><dt>Cases</dt><dd><span id="fs-count"></span><span class="meter" aria-hidden="true"><span id="fs-count-bar"></span></span></dd></div>
+            <div class="rf" id="fs-cnr-fact" hidden><dt>CNR</dt><dd id="fs-cnr"></dd></div>
+            <div class="rf"><dt>Court</dt><dd id="fs-court" class="clamp"></dd></div>
+            <div class="rf"><dt>Judge</dt><dd id="fs-judge" class="clamp"></dd></div>
+          </dl>
+
+          <div class="stages" id="fs-stages-row">
+            <p class="result-label">Stages</p>
+            <div class="stage-bar" id="stage-bar" role="img"></div>
+            <ul class="stage-legend" id="fs-stages"></ul>
+          </div>
+
+          <p class="result-foot">A4 portrait, Times New Roman 14 pt. Margins 4 cm left and right, 2.5 cm top and bottom.</p>
+
+          <div class="pager" id="pager">
+            <div class="pager-text">
+              <span class="pager-label" id="pager-label"></span>
+              <span class="pager-case" id="pager-case"></span>
+            </div>
+            <div class="pager-btns">
+              <button id="pager-prev" class="icon-btn" type="button" aria-label="Previous sheet" title="Previous sheet"><svg class="ic"><use href="#i-chevron-up"/></svg></button>
+              <button id="pager-next" class="icon-btn" type="button" aria-label="Next sheet" title="Next sheet"><svg class="ic"><use href="#i-chevron"/></svg></button>
+            </div>
+          </div>
+
+        </aside>
+
+        <div id="preview-paper" class="sheets"></div>
       </div>
 
-      <div id="preview-paper" class="preview-paper" hidden></div>
-
-      <div id="preview-cases" class="preview-cases" hidden>
+      <div id="preview-cases" class="register" role="tabpanel" aria-labelledby="tab-cases" hidden>
+        <div class="register-search">
+          <svg class="ic"><use href="#i-search"/></svg>
+          <input id="case-search" type="search" placeholder="Find a case number or party" autocomplete="off" aria-label="Find a case number or party">
+          <span id="case-search-count" class="register-count"></span>
+        </div>
         <div id="cases-list" class="cases-list"></div>
       </div>
-
-      <div id="file-info" class="props" hidden>
-        <p class="props-heading">Parsed from the file</p>
-        <div class="prop prop-stack"><span class="prop-k">Court header</span><span class="prop-v" id="fs-court"></span></div>
-        <div class="prop prop-stack"><span class="prop-k">In the court of</span><span class="prop-v" id="fs-judge"></span></div>
-        <div class="prop"><span class="prop-k">List date</span><span class="prop-v" id="fs-date"></span></div>
-        <div class="prop prop-bar">
-          <span class="prop-k">Cases</span><span class="prop-v" id="fs-count"></span>
-          <span class="bar"><span id="fs-count-bar"></span></span>
-        </div>
-        <div class="prop prop-bar" id="fs-cnr-row" hidden>
-          <span class="prop-k">CNR matched</span><span class="prop-v" id="fs-cnr"></span>
-          <span class="bar"><span id="fs-cnr-bar" class="is-success"></span></span>
-        </div>
-        <div class="prop prop-stack"><span class="prop-k">Stages</span><span class="prop-v stage-chips" id="fs-stages"></span></div>
-      </div>
     </div>
 
-    <div class="inspector-foot">
-      <p class="props-heading">Page setup</p>
-      <div class="props props-compact">
-        <div class="prop"><span class="prop-k">Paper</span><span class="prop-v">A4</span></div>
-        <div class="prop"><span class="prop-k">Font</span><span class="prop-v">Times New Roman 14 pt</span></div>
-        <div class="prop"><span class="prop-k">Margins</span><span class="prop-v">4 cm sides &middot; 2.5 cm top &amp; bottom</span></div>
+    <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+      <div class="drop-card">
+        <svg class="ic"><use href="#i-upload"/></svg>
+        <strong>Drop to read the cause list</strong>
+        <span>.docx or .odt, up to 10 MB</span>
       </div>
     </div>
-  </aside>
-
+  </section>
 </div>
 
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" data-state="closed">
+  <svg class="ic toast-icon" aria-hidden="true"><use href="#i-check-circle"/></svg>
+  <span id="toast-text"></span>
+</div>
 
 <script type="module" src="js/lock.js"></script>
 </body>
