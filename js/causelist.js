@@ -15,6 +15,7 @@
 // Nothing is silently dropped: unrecognized lines produce warnings.
 
 import { titleCaseName, parseListDate } from './format.js';
+import { findCnrs, stripCnrs } from './cnr.js';
 
 const PAGE_MARKER_RE = /^\d+\s*\/\s*\d+$/;
 const COLUMN_HEADER_RE = /^S\.?\s*No\.?\s+Case\s+Type/i;
@@ -30,11 +31,17 @@ function isAllCaps(line) {
 }
 
 function finalizeCase(pending, warnings) {
-  const full = pending.lines.join(' ').replace(/\s+/g, ' ').trim();
+  const joined = pending.lines.join(' ').replace(/\s+/g, ' ').trim();
+  // Some cause lists print the 16-character CNR beside each case
+  // ("1 L I R 2365/21 DLCT130047922021 ROSHAN LAL Vs. …", or on its own
+  // line). Take it out of the text so it never ends up in the party names.
+  const cnrs = findCnrs(joined);
+  const cnr = cnrs.length ? cnrs[0].cnr : '';
+  const full = cnrs.length ? stripCnrs(joined) : joined;
   const vsMatch = full.match(VS_SPLIT_RE);
   if (!vsMatch) {
     warnings.push(`Entry ${pending.serial}: no "Vs." found — kept as-is: "${full}"`);
-    return { serial: pending.serial, caseId: '', title: full, stage: pending.stage, raw: `${pending.serial} ${full}` };
+    return { serial: pending.serial, caseId: '', title: full, stage: pending.stage, cnr, raw: `${pending.serial} ${joined}` };
   }
   const splitIdx = full.search(VS_SPLIT_RE);
   const left = full.slice(0, splitIdx).trim();
@@ -63,7 +70,8 @@ function finalizeCase(pending, warnings) {
     caseId,
     title: `${titleCaseName(partyA)} Vs. ${titleCaseName(right)}`.trim(),
     stage: pending.stage,
-    raw: `${pending.serial} ${full}`,
+    cnr,
+    raw: `${pending.serial} ${joined}`,
   };
 }
 
@@ -130,7 +138,7 @@ export function parseCauseList(paragraphs) {
       continue;
     }
 
-    if (pending && isAllCaps(line)) {
+    if (pending && (isAllCaps(line) || findCnrs(line).length)) {
       // Wrapped continuation of the previous entry's title.
       pending.lines.push(line);
       continue;

@@ -264,9 +264,12 @@ function setMeter(bar, fraction, short = false) {
   bar.classList.toggle('is-short', short);
 }
 
+// How many cases carry a CNR — from the lookup table or printed in the cause
+// list itself. null when there are none from either source.
 function cnrMatches() {
-  if (!state.cnr || !state.parsed) return null;
-  return attachCnrs(state.parsed.cases, state.cnr.map).matched;
+  if (!state.parsed) return null;
+  const withCnr = currentCases().filter((c) => c.cnr).length;
+  return state.cnr || withCnr ? withCnr : null;
 }
 
 function renderCnrSummary() {
@@ -649,7 +652,12 @@ function renderResult() {
   setMeter($('fs-count-bar'), declared ? n / declared : 1, short);
   const matched = cnrMatches();
   $('fs-cnr-fact').hidden = matched === null;
-  if (matched !== null) $('fs-cnr').textContent = `${matched} of ${n} cases matched`;
+  if (matched !== null) {
+    const fromList = !state.cnr;
+    $('fs-cnr').textContent = fromList
+      ? `${matched} of ${n} cases, read from the cause list`
+      : `${matched} of ${n} cases matched`;
+  }
   $('fs-court').replaceChildren(...(p.header.rawLines.length
     ? p.header.rawLines.map((l) => el('span', 'fact-line', l))
     : [document.createTextNode('—')]));

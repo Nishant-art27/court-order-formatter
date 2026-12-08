@@ -264,6 +264,48 @@ check('repeat: docx deterministic xml', generateDocxXml(sheets) === docXml);
 check('repeat: parse deterministic', JSON.stringify(parseCauseList(readDocx.paragraphs)) === JSON.stringify(parsed));
 
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// CNR numbers printed in the cause list itself, and tolerant lookup tables
+
+const inlineList = parseCauseList([
+  'CIVIL CAUSE LIST DATED 13-08-2026 Total Cases:4',
+  'Misc. cases',
+  '1 L I R 2365/21 DLCT130047922021 ROSHAN LAL Vs. M/S SABDA EXPORTS',
+  '2 DLCT130047932021 L I R 2366/21 BRIJESH KUMAR Vs. M/S SABDA EXPORTS',
+  '3 L I R 2367/21 SURENDER KUMAR Vs. M/S SABDA EXPORTS',
+  'CNR No: DLCT13-004794-2021',
+  '4 L I R 2368/21 PARSHU RAM YADAV Vs. M/S SABDA EXPORTS',
+]);
+eq('inline cnr: count', inlineList.cases.length, 4);
+eq('inline cnr: after case no.', inlineList.cases[0].cnr, 'DLCT130047922021');
+eq('inline cnr: title clean', inlineList.cases[0].title, 'Roshan Lal Vs. M/S Sabda Exports');
+eq('inline cnr: case id clean', inlineList.cases[0].caseId, 'L I R 2365/21');
+eq('inline cnr: before case no.', inlineList.cases[1].cnr, 'DLCT130047932021');
+eq('inline cnr: before case no. id', inlineList.cases[1].caseId, 'L I R 2366/21');
+eq('inline cnr: own labelled line', inlineList.cases[2].cnr, 'DLCT130047942021');
+eq('inline cnr: label not in title', inlineList.cases[2].title, 'Surender Kumar Vs. M/S Sabda Exports');
+eq('inline cnr: none', inlineList.cases[3].cnr, '');
+eq('inline cnr: no stage from cnr line', inlineList.stages.length, 1);
+const inlineSheet = buildSheets(attachCnrs(inlineList.cases, null).cases, { ...createDefaultOptions(), causeListDate: '2026-08-13' })[0];
+check('inline cnr: printed on sheet', inlineSheet.paragraphs.some((p) => p.text === 'CNR No: DLCT130047922021'));
+eq('inline cnr: attach keeps it', attachCnrs(inlineList.cases, new Map()).matched, 3);
+
+eq('cnr key: LIR No. spelling', caseKey('LIR No. 651/2016'), 'LIR|651|2016');
+eq('cnr key: date ignored', caseKey('L I R/651/2016 22/08/2026'), 'LIR|651|2016');
+eq('cnr key: serial before type', caseKey('12 L.I.D./6/2026'), 'LID|6|2026');
+
+const cnrFirst = parseCnrLookup(['1', 'DLCT130007092015', 'L I R/651/2016', 'UMESH', '2', 'DLCT130000712026', 'L I R/31/2026', 'SABHAJEET']);
+eq('cnr table: CNR column first', cnrFirst.map.get('LIR|651|2016'), 'DLCT130007092015');
+eq('cnr table: CNR column first, row 2', cnrFirst.map.get('LIR|31|2026'), 'DLCT130000712026');
+const dashed = parseCnrLookup(['L I R/651/2016', 'DLCT13-000709-2015', 'LIR No. 31/2026 DLCT 13 000071 2026']);
+eq('cnr table: dashed CNR', dashed.map.get('LIR|651|2016'), 'DLCT130007092015');
+eq('cnr table: spaced CNR + No.', dashed.map.get('LIR|31|2026'), 'DLCT130000712026');
+const runTogether = parseCnrLookup(['1 L I R/651/2016 DLCT130007092015 UMESH KR.SHARMA Vs. FIIT JEE LTD. Total Hearings : 89 Order uploaded in CIS : 55 22-08-2026 2 L I R/31/2026 DLCT130000712026 SABHAJEET Vs. M/S DOVE']);
+eq('cnr table: rows in one paragraph, row 1', runTogether.map.get('LIR|651|2016'), 'DLCT130007092015');
+eq('cnr table: rows in one paragraph, row 2', runTogether.map.get('LIR|31|2026'), 'DLCT130000712026');
+const dated = parseCnrLookup(['L I R/651/2016 22/08/2026', 'DLCT130007092015']);
+eq('cnr table: date in the case cell', dated.map.get('LIR|651|2016'), 'DLCT130007092015');
+
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed) {
   console.log('\nFailures:');
